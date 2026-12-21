@@ -5,7 +5,6 @@ import {
   Alert,
   Image,
   Linking,
-  Platform,
   Pressable,
   ScrollView,
   Share,
@@ -22,7 +21,6 @@ import {
   Share2,
   ShieldCheck,
   Star,
-  UserRound,
 } from 'lucide-react-native';
 
 import { categories, getCraftsman as getFallbackCraftsman } from '../../data/mock';
@@ -76,7 +74,7 @@ export default function ProfileScreen() {
     getFallbackCraftsman(craftsmanId || 'c1'),
   );
   const [priceServices, setPriceServices] = useState<PriceService[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -106,7 +104,6 @@ export default function ProfileScreen() {
 
   useEffect(() => {
     if (!user || !craftsman?.id) {
-      setSaved(false);
       return;
     }
     isCraftsmanSaved(user.id, craftsman.id).then(setSaved);
@@ -151,10 +148,6 @@ export default function ProfileScreen() {
           > => Boolean(item),
         ),
     [craftsman.categoryIds],
-  );
-
-  const categoryLabels = categoryItems.map(
-    (item) => item.label,
   );
 
   const handleCall = () => {

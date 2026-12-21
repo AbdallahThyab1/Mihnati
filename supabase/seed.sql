@@ -1,0 +1,1 @@
+-- Deliberately empty. Never load supabase/fixtures/demo.sql by default.

@@ -1,0 +1,116 @@
+.mihnati-map {
+  --paper: #fff;
+  --ink: #35415C;
+  --line: #D8DEEB;
+  --pin: #6742D1;
+  --selected: #101828;
+}
+.mihnati-map[data-mode=dark] {
+  --paper: #1D283C;
+  --ink: #E4EAF8;
+  --line: #384560;
+  --pin: #7854EB;
+  --selected: #5031AE;
+}
+.mihnati-map[data-mode=dark] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.65);
+}
+.mihnati-map .leaflet-control-zoom {
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #05091430;
+}
+.mihnati-map .leaflet-control-zoom a,
+.mihnati-map .leaflet-control-attribution {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+.mihnati-map .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+.mihnati-map .leaflet-control-zoom a:hover {
+  color: white;
+  background: #6742D1;
+}
+.mihnati-map .leaflet-control-attribution a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.mihnati-map .city-name {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--ink);
+  font: 600 13px Cairo_600SemiBold,Arial;
+  background: var(--paper);
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.mihnati-map .provider-dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid white;
+  border-radius: 100%;
+  color: white;
+  background: var(--pin);
+  font: 700 16px Arial;
+  box-shadow: 0 2px 10px #04071355;
+}
+.mihnati-map .provider-dot.chosen {
+  background: var(--selected);
+  box-shadow: 0 0 0 8px #9671ff55;
+}
+.mihnati-map .leaflet-marker-icon:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+  border-radius: 50%;
+}
+
+.mihnati-map .overview-water {
+  stroke: #A6C9D8;
+  fill: #C6E4F0;
+}
+.mihnati-map .overview-roads {
+  stroke: #C4CBDB;
+}
+.mihnati-map .overview-highways {
+  stroke: #FCFDFE;
+}
+.mihnati-map[data-mode=dark] .overview-water {
+  stroke: #223955;
+  fill: #0D1627;
+}
+.mihnati-map[data-mode=dark] .overview-roads {
+  stroke: #303D55;
+}
+.mihnati-map[data-mode=dark] .overview-highways {
+  stroke: #4E5577;
+}
+.mihnati-map .leaflet-control-container .leaflet-control-attribution {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mihnati-map .city-label.leaflet-interactive:hover .city-name,
+.mihnati-map .city-label:focus-visible .city-name {
+  color: white;
+  background: var(--pin);
+}
+.mihnati-map .city-label.leaflet-interactive .city-name {
+  min-width: 48px;
+  text-align: center;
+  padding: 5px 10px;
+}
+
+.mihnati-map .provider-dot img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.mihnati-map .provider-dot.chosen { transform: scale(1.16); }
+@media (prefers-reduced-motion: no-preference) {
+ .mihnati-map .provider-dot.chosen { animation: select-marker .24s ease-out; }
+ @keyframes select-marker { from { transform: scale(.92); } to { transform: scale(1.16); } }
+}

@@ -175,7 +175,7 @@ export default function MapScreen() {
   );
 
   /* ---------- Send payload to WebView ---------- */
-  const sendToMap = (
+  const sendToMap = React.useCallback((
     payload: Record<string, unknown>,
     force = false,
   ) => {
@@ -189,7 +189,7 @@ export default function MapScreen() {
       }
       true;
     `);
-  };
+  }, [webViewReady]);
 
   /* ---------- Sync filters to map ---------- */
   useEffect(() => {
@@ -199,7 +199,7 @@ export default function MapScreen() {
       categoryId: activeCategory,
       query: searchQuery,
     });
-  }, [activeCategory, searchQuery, mapReady]);
+  }, [activeCategory, searchQuery, mapReady,sendToMap]);
 
   /* ---------- Sync user location to map ---------- */
   useEffect(() => {
@@ -209,7 +209,7 @@ export default function MapScreen() {
       latitude: userLocation.latitude,
       longitude: userLocation.longitude,
     });
-  }, [mapReady, userLocation]);
+  }, [mapReady, userLocation,sendToMap]);
 
   /* ---------- Initial focus ---------- */
   useEffect(() => {
@@ -220,7 +220,7 @@ export default function MapScreen() {
         id: initialId,
       });
     }
-  }, [mapReady, initialId]);
+  }, [mapReady, initialId,sendToMap]);
 
   /* ---------- Request location on mount ---------- */
   useEffect(() => {

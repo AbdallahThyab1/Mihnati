@@ -18,7 +18,6 @@ import {
 
 import {
   CheckCircle2,
-  ChevronLeft,
   List,
   Map,
   SearchX,
@@ -90,11 +89,11 @@ const sortOptions: {
   },
 ];
 
-const aiHints: Array<{
+const aiHints: {
   categoryId: string;
   label: string;
   terms: string[];
-}> = [
+}[] = [
   {
     categoryId: 'appliances',
     label: 'صيانة الأجهزة المنزلية',
@@ -796,11 +795,11 @@ export default function ResultsScreen() {
      PARAM SYNC
   ======================================================= */
 
-  useEffect(() => {
-    setQuery(
-      paramQuery,
-    );
-  }, [paramQuery]);
+  const [previousQuery, rememberQuery] = useState(paramQuery);
+  if (previousQuery !== paramQuery) {
+    rememberQuery(paramQuery);
+    setQuery(paramQuery);
+  }
 
   /* =======================================================
      SEARCH RESULTS

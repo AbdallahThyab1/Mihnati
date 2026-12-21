@@ -7,6 +7,7 @@ export type ReminderType = 'maintenance' | 'follow_up' | 'booking' | 'custom';
 export type MyServiceStatus = 'active' | 'completed';
 
 export interface Profile {
+  notifications: boolean;
   id: string;
   full_name: string;
   phone: string | null;

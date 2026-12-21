@@ -1,0 +1,38 @@
+name: Local release checks
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  CI: '1'
+  EXPO_NO_DOTENV: '1'
+  EXPO_NO_TELEMETRY: '1'
+  EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-test
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build:web
+      - run: npx --no-install expo export --platform android --platform ios --output-dir .expo/mobile
+      - run: npm audit --audit-level=high
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: PG_BIN="$(pg_config --bindir)" npm run test:db

@@ -28,7 +28,6 @@ import {
 import { File } from 'expo-file-system';
 
 import {
-  BadgeCheck,
   CircleCheck,
   ImagePlus,
   Info,
@@ -38,7 +37,6 @@ import {
   Mic,
   Rocket,
   ScanFace,
-  Send,
   ShieldCheck,
   Sparkles,
   ThumbsUp,
@@ -179,12 +177,13 @@ export default function AiSearchScreen() {
     void setupAudio();
   }, []);
 
+  const stopAtLimit=React.useEffectEvent(()=>{void stopRecording()});
   useEffect(() => {
     if (
       recorderState.isRecording &&
       recorderState.durationMillis >= 20000
     ) {
-      void stopRecording();
+      stopAtLimit();
     }
   }, [
     recorderState.isRecording,
@@ -407,7 +406,7 @@ export default function AiSearchScreen() {
     }
   };
 
-  const stopRecording = async () => {
+  async function stopRecording() {
     if (
       !recorderState.isRecording ||
       transcribing

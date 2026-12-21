@@ -22,7 +22,6 @@ import {
     CalendarDays,
     Check,
     CheckCircle2,
-    ChevronLeft,
     Clock3,
     MapPin,
     NotebookPen,
@@ -45,7 +44,6 @@ import type { Craftsman, ServiceBooking } from '../../types/database';
 import {
     colors,
     radius,
-    row,
 } from '../../styles/theme';
 
 const timeSlots = [
@@ -524,7 +522,7 @@ export default function BookingScreen() {
     }, [craftsmanId]);
 
     const dates = useMemo(
-        getNextDates,
+        () => getNextDates(),
         [],
     );
 
@@ -581,13 +579,15 @@ export default function BookingScreen() {
     const [customerPhone, setCustomerPhone] = useState(profile?.phone || '');
     const [customerAddress, setCustomerAddress] = useState(profile?.city || 'رام الله والبيرة');
 
-    useEffect(() => {
+    const [previousProfile, rememberProfile] = useState(profile);
+    if (profile !== previousProfile) {
+        rememberProfile(profile);
         if (profile) {
             if (!customerName && profile.full_name) setCustomerName(profile.full_name);
             if (!customerPhone && profile.phone) setCustomerPhone(profile.phone);
             if (!customerAddress && profile.city) setCustomerAddress(profile.city);
         }
-    }, [profile]);
+    }
 
     const [submitting, setSubmitting] =
         useState(false);
@@ -598,12 +598,6 @@ export default function BookingScreen() {
     ] = useState<
         ServiceBooking | undefined
     >();
-
-    const categoryLabel =
-        categories.find(
-            (item) =>
-                item.id === categoryId,
-        )?.label ?? 'الخدمة';
 
     const serviceTitle =
         requestedServiceTitle || getServiceTitle(categoryId);

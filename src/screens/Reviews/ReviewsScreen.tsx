@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
@@ -12,12 +12,10 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   BadgeCheck,
-  CalendarDays,
   CheckCircle2,
   ChevronLeft,
   Clock3,
   MessageSquarePlus,
-  MapPin,
   ShieldCheck,
   Sparkles,
   Star,
@@ -403,7 +401,9 @@ export default function ReviewsScreen() {
   const [submitted, setSubmitted] =
     useState<boolean>(false);
 
-  useEffect(() => {
+  const [previousId, rememberId] = useState(craftsman.id);
+  if (previousId !== craftsman.id) {
+    rememberId(craftsman.id);
     setList(
       getCraftsmanReviews(craftsman.id),
     );
@@ -414,7 +414,7 @@ export default function ReviewsScreen() {
     setRatingFilter(0);
     setLiked([]);
     setSubmitted(false);
-  }, [craftsman.id]);
+  }
 
   const distribution = useMemo(
     () =>

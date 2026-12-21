@@ -1,0 +1,23 @@
+# Engineering and operations
+
+## Trust boundaries
+
+Clients receive only the Supabase URL, publishable key and site URL. Never expose administrative keys in Expo config. SecureStore holds native sessions. Web uses browser storage and requires strict script controls. Use a verified HTTPS origin for web callbacks. Native recovery currently uses the mihnati account scheme with PKCE. Verify email confirmation, redirects, session renewal, cross-device limitations and sign-out on staging.
+
+Profiles default to customer. The listing owner can manage a draft and submit it. Publication and moderation are staff actions. Access depends on private.staff membership provisioned only by a trusted database operator. Ignore legacy role metadata when granting access. Suspension currently hides listings and blocks selected writes. It does not ban a user at the Auth provider. Confirm all access boundaries independently.
+
+Use one dedicated isolated project per environment. Feed local public values through the app environment. Keep APP_ORIGIN, GEMINI_MODEL, GEMINI_API_KEY and ACCOUNT_CLOSURE_ENABLED server-side only. Supabase provides its own URL, anon and service-role credentials inside Edge Functions. Do not use the service role from the app. The function gateway delegates authentication to Auth or a user-scoped PostgREST operation. Exercise anonymous rejection, ownership, service access and CORS in local Supabase before staging. Run `npx --no-install supabase functions serve` only in the dedicated local stack. Do not enable account closure until retention, active booking checks, storage cleanup and actual Auth deletion are independently verified.
+
+Portfolio files are private, capped at 2 MB and baseline JPEG only. Staff approval controls publication. Review file integrity and implement orphan cleanup and retention for failed uploads, removed accounts and expired pending submissions. AI requests require consent and are capped at 12 attempts per signed-in account per hour. Confirm model availability, provider retention and costs before enabling. No merchant has been approved. Keep plans inactive and payments closed. Require owner-approved hosted checkout, verified event signatures, event deduplication, transaction reconciliation and refund testing before activating entitlements.
+
+## Release rehearsal
+
+1. Obtain approval for a separate staging project. Compare migration history with source, especially the historical seed migration now containing only categories. Preserve remote history. Review legacy rows, default coordinates, inaccurate ratings, demo content and preexisting booking collisions. Never auto-publish those rows. Review PostGIS extension locations and grants. Generate and diff local types with `npx --no-install supabase gen types typescript --local` after the real stack passes.
+2. Snapshot database, storage and configuration. Restore to a second isolated target, verify row counts, ownership, indexes, object retrieval and a normal sign-in. Record a recovery time and identify the restoration approver.
+3. Apply reviewed migrations to a disposable copy first. Verify geography queries, RLS, concurrent slot collisions in separate sessions, moderation, upload/review, reminders, deletion and AI fallbacks. Compare permissions using guest, two customers, provider and independently provisioned staff accounts.
+4. Use a web host with SPA fallback for non-asset paths, HTTPS, HSTS, nosniff, frame denial and a tested content policy limiting scripts to self, network calls to approved Supabase endpoints and images to approved storage and tile origins. Keep auth and dynamic responses out of shared caches. Validate profile reloads and deep links. Verify tile terms, native map configuration, accessibility, measured Core Web Vitals and battery use.
+5. Require authentic assets, legal approval, tested support channels, monitoring, privacy review, store identifiers and independent security review. CI has read-only permissions and no deployment jobs. Staging, EAS signing, publishing, hosted migrations and payments each require owner approval.
+
+## Incident recovery
+
+Pause affected writes and external callbacks. Preserve sanitized error counts and migration versions. Disable the affected integration, revert the web artifact or native rollout to the last compatible signed build and check schema compatibility before resuming. Prefer a forward repair migration. For data loss, restore into an isolated instance, validate it and reconcile later bookings, payments and Storage objects before an approved cutover. Never reset a remote database. Recheck guest discovery, ownership, booking consistency, moderation and backups before reopening.

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   Animated,
@@ -17,25 +17,15 @@ import {
 } from '../../styles/theme';
 
 export default function SplashScreen() {
-  const fadeAnim = useRef(
-    new Animated.Value(0),
-  ).current;
+  const [fadeAnim] = useState(() => new Animated.Value(0));
 
-  const logoScale = useRef(
-    new Animated.Value(0.88),
-  ).current;
+  const [logoScale] = useState(() => new Animated.Value(0.88));
 
-  const logoTranslate = useRef(
-    new Animated.Value(14),
-  ).current;
+  const [logoTranslate] = useState(() => new Animated.Value(14));
 
-  const textAnim = useRef(
-    new Animated.Value(0),
-  ).current;
+  const [textAnim] = useState(() => new Animated.Value(0));
 
-  const bottomAnim = useRef(
-    new Animated.Value(0),
-  ).current;
+  const [bottomAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.parallel([
