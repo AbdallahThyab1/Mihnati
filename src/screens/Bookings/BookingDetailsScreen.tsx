@@ -23,7 +23,6 @@ import {
   MapPin,
   Phone,
   Search,
-  XCircle,
 } from 'lucide-react-native';
 
 import ScreenHeader from '../../components/ScreenHeader';
@@ -31,7 +30,7 @@ import Txt from '../../components/Txt';
 
 import { getCraftsman as getFallbackCraftsman } from '../../data/mock';
 import { getBooking as getFallbackBooking } from '../../data/bookings';
-import { getBookingById, cancelBooking as cancelDbBooking } from '../../services/bookingsService';
+import { getBookingById } from '../../services/bookingsService';
 import { getCraftsmanById } from '../../services/craftsmenService';
 import type { BookingStatus, Craftsman, ServiceBooking } from '../../types/database';
 
@@ -148,11 +147,10 @@ export default function BookingDetailsScreen() {
   const [craftsman, setCraftsman] = useState<Craftsman>(() =>
     booking ? getFallbackCraftsman(booking.craftsmanId) : getFallbackCraftsman('c1'),
   );
-  const [loading, setLoading] = useState(!booking);
+  const [loading, setLoading] = useState(!!bookingId && !booking);
 
   useEffect(() => {
     if (!bookingId) {
-      setLoading(false);
       return;
     }
     let mounted = true;
@@ -278,26 +276,6 @@ export default function BookingDetailsScreen() {
         'تأكد من وجود تطبيق اتصال على الجهاز.',
       );
     }
-  };
-
-  const handleCancel = () => {
-    if (!booking) return;
-    Alert.alert(
-      'إلغاء الموعد',
-      'هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟',
-      [
-        { text: 'تراجع', style: 'cancel' },
-        {
-          text: 'تأكيد الإلغاء',
-          style: 'destructive',
-          onPress: async () => {
-            await cancelDbBooking(booking.id);
-            setBooking((prev) => (prev ? { ...prev, status: 'cancelled' } : prev));
-            Alert.alert('تم الإلغاء', 'تم إلغاء الحجز بنجاح.');
-          },
-        },
-      ],
-    );
   };
 
   const openProfile =

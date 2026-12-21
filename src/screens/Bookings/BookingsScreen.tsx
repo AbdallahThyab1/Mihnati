@@ -4,7 +4,6 @@ import React, {
     useState,
 } from 'react';
 import {
-    ActivityIndicator,
     Alert,
     Modal,
     Pressable,
@@ -23,7 +22,6 @@ import {
     MapPin,
     NotebookPen,
     Search,
-    UserRound,
     X,
 } from 'lucide-react-native';
 
@@ -32,17 +30,15 @@ import Txt from '../../components/Txt';
 import {
     getBookings as getDbBookings,
     cancelBooking as cancelDbBooking,
-    updateBookingStatus as updateDbBookingStatus,
 } from '../../services/bookingsService';
 import { getBookings as getFallbackBookings } from '../../data/bookings';
 import { getMyServices as getDbMyServices } from '../../services/myServicesService';
 import { useAuth } from '../../context/AuthContext';
-import type { BookingStatus, Craftsman, MyService, ServiceBooking } from '../../types/database';
+import type { MyService, ServiceBooking } from '../../types/database';
 import { getCraftsman } from '../../data/mock';
 import {
     colors,
     radius,
-    row,
 } from '../../styles/theme';
 
 type BookingFilter =
@@ -708,7 +704,7 @@ export default function BookingsScreen() {
 
     const [bookings, setBookings] = useState<ServiceBooking[]>([]);
     const [services, setServices] = useState<MyService[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
     const [
@@ -725,7 +721,7 @@ export default function BookingsScreen() {
         ServiceBooking | undefined
     >();
 
-    const loadData = async () => {
+    const loadData = React.useCallback(async () => {
         try {
             const [bList, sList] = await Promise.all([
                 getDbBookings(user ? { customerId: user.id } : undefined),
@@ -742,11 +738,12 @@ export default function BookingsScreen() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [user]);
 
     useEffect(() => {
-        loadData();
-    }, [user]);
+    const timer = setTimeout(loadData, 0);
+    return () => clearTimeout(timer);
+    }, [loadData]);
 
     const onRefresh = async () => {
         setRefreshing(true);

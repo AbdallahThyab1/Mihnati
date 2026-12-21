@@ -13,21 +13,17 @@ import {
 import { useRouter } from 'expo-router';
 import {
   Bookmark,
-  Briefcase,
   ChevronLeft,
   CircleHelp,
   Edit3,
-  ExternalLink,
   Hammer,
   History,
-  Lock,
   LogIn,
   LogOut,
   MapPin,
   Phone,
   ShieldCheck,
   Sparkles,
-  User,
   UserCheck,
   UserPlus,
   Wrench,
@@ -64,7 +60,7 @@ export default function AccountScreen() {
   const [bookingsCount, setBookingsCount] = useState<number>(0);
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadUserData = async () => {
+  const loadUserData = React.useCallback(async () => {
     if (!user) {
       setSavedCount(0);
       setBookingsCount(0);
@@ -80,11 +76,12 @@ export default function AccountScreen() {
     } catch {
       // ignore
     }
-  };
+  }, [user]);
 
   useEffect(() => {
-    loadUserData();
-  }, [user]);
+    const timer = setTimeout(loadUserData, 0);
+    return () => clearTimeout(timer);
+  }, [loadUserData]);
 
   const onRefresh = async () => {
     setRefreshing(true);

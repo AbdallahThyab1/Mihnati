@@ -41,8 +41,7 @@ import {
   type MyService,
   type ServiceReminder,
 } from '../../data/myServices';
-import { getBooking } from '../../data/bookings';
-import { colors, radius, row } from '../../styles/theme';
+import { colors, radius } from '../../styles/theme';
 
 const monthNames = [
   'يناير',
@@ -79,16 +78,6 @@ const formatDate = (value?: string) => {
   }
 
   return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
-};
-
-const formatShortDate = (value: string) => {
-  const date = new Date(`${value}T12:00:00`);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return `${date.getDate()}/${date.getMonth() + 1}`;
 };
 
 const daysFromToday = (value: string) => {
@@ -296,10 +285,6 @@ export default function ServiceDetailsScreen() {
       ),
     [reminders],
   );
-
-  const relatedBooking = service?.sourceBookingId
-    ? getBooking(service.sourceBookingId)
-    : undefined;
 
   const hasUpcomingAppointment =
     Boolean(

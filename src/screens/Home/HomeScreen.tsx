@@ -73,7 +73,8 @@ export default function HomeScreen() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(loadData, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const onRefresh = async () => {
@@ -524,7 +525,7 @@ export default function HomeScreen() {
                         }
                         numberOfLines={3}
                       >
-                        "{review.quote}"
+                        &quot;{review.quote}&quot;
                       </Txt>
 
                       <Txt

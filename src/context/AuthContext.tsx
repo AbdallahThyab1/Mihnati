@@ -1,3 +1,4 @@
+import { authRedirect } from '../features/auth/redirect';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -52,58 +53,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .eq('id', userId)
         .maybeSingle();
 
-      if (data && !error) {
-        setProfile(data as Profile);
-      } else if (!data) {
-        // Create initial fallback profile if trigger was delayed
-        const fallback: Profile = {
-          id: userId,
-          full_name: user?.user_metadata?.full_name || 'مستخدم مهنتي',
-          phone: user?.phone || null,
-          role: (user?.user_metadata?.role as UserRole) || 'customer',
-          avatar_url: null,
-          city: 'رام الله والبيرة',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-        await supabase.from('profiles').upsert([fallback]);
-        setProfile(fallback);
-      }
-    } catch (err) {
-      console.warn('fetchProfile error:', err);
+      if (current.current === userId) setProfile(error ? null : data);
+    } catch {
+      if (current.current === userId) setProfile(null);
     }
   }
-
+  const current = React.useRef<string | undefined>(undefined);
   useEffect(() => {
-    // 1. Restore existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user.id).finally(() => setLoading(false));
-      } else {
-        setLoading(false);
-      }
-    });
-
-    // 2. Listen to auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-      setSession(newSession);
-      setUser(newSession?.user ?? null);
-      if (newSession?.user) {
-        await fetchProfile(newSession.user.id);
-      } else {
-        setProfile(null);
-      }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      current.current = next?.user.id;
+      setSession(next);
+      setUser(next?.user ?? null);
+      setProfile((old) => old?.id === next?.user.id ? old : null);
       setLoading(false);
     });
-
-    return () => {
-      subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (user) {
+      const timer = setTimeout(() => void fetchProfile(user.id), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [user]);
 
   const signIn = async (email: string, password: string) => {
     try {
@@ -126,17 +97,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     fullName: string,
     phone?: string,
     role: UserRole = 'customer',
-    city: string = 'رام الله والبيرة',
+    city: string = '',
   ) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
+          emailRedirectTo: authRedirect(),
           data: {
             full_name: fullName.trim(),
             phone: phone?.trim(),
-            role,
+
             city,
           },
         },
@@ -144,18 +116,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (error) {
         return { error: error.message };
-      }
-
-      if (data.user) {
-        await supabase.from('profiles').upsert([
-          {
-            id: data.user.id,
-            full_name: fullName.trim(),
-            phone: phone?.trim() || null,
-            role,
-            city,
-          },
-        ]);
       }
 
       return { error: null };
@@ -166,12 +126,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     try {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
       setUser(null);
       setSession(null);
       setProfile(null);
-    } catch (err) {
-      console.warn('signOut error:', err);
+    } catch {
+      throw new Error('Sign out failed');
     }
   };
 

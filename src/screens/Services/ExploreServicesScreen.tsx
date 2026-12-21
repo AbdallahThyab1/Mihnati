@@ -23,7 +23,7 @@ import {
 import ScreenHeader from '../../components/ScreenHeader';
 import Txt from '../../components/Txt';
 import { categories } from '../../data/mock';
-import { colors, radius, row } from '../../styles/theme';
+import { colors, radius } from '../../styles/theme';
 
 const iconMap = {
   zap: Zap,
